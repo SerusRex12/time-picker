@@ -15,7 +15,7 @@
   },
   "keywords": ["time-picker", "angular", "web-component", "forms"],
   "scripts": {
-    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json && cp ../../LICENSE dist/",
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json && cp ../../LICENSE ../../README.md dist/",
     "typecheck": "tsc -p tsconfig.lib.json --noEmit"
   },
   "peerDependencies": {
