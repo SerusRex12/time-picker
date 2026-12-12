@@ -156,6 +156,7 @@ The Angular package is published from `packages/angular/dist` (ng-packagr writes
 
 ## Changelog
 
+- **0.3.1** — Fixed the doubled border on the hour box when the dialog opens.
 - **0.3.0** — Added a Clear button to the dialog (disabled on required or empty fields) and the `clear-label` attribute. Fixed key presses inside the dialog (Escape, Enter) reaching the page, which could close a surrounding modal.
 - **0.2.1** — Fixed clicks inside the open dialog (OK, Cancel, the dial, the backdrop) leaking out to the page. This broke layouts where a clickable wrapper opens the picker, since the OK/Cancel click would bubble up and reopen it immediately.
 - **0.2.0** — Added `for`, to attach the dialog to an existing input instead of drawing the element's own field.
