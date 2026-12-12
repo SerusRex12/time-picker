@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, type CSSProperties, type Ref } from 'react';
-import { defineTimePicker, type HourFormat, type TimePickerElement } from '@serusrex12/time-picker';
+import { defineTimePicker, type HourFormat, type TimePickerElement } from '@serusrex/time-picker';
 
 defineTimePicker();
 
