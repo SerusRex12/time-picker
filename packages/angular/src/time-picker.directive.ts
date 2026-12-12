@@ -48,6 +48,9 @@ export class TimePicker implements ControlValueAccessor {
   @Input({ transform: booleanAttribute }) set disabled(v: boolean) {
     this.element.disabled = v;
   }
+  @Input('for') set for(v: string | null | undefined) {
+    this.element.for = v ?? '';
+  }
 
   writeValue(value: string | null | undefined): void {
     this.element.value = value ?? '';

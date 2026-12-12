@@ -1,6 +1,6 @@
 {
   "name": "@serusrex/time-picker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A clock-dial time picker as a framework-free Web Component (<time-picker>), themeable with CSS variables, form-associated.",
   "license": "MIT",
   "author": "SerusRex12",

@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { hourPoint, minutePoint } from '../src/dial.js';
 import { defineTimePicker, TimePickerElement } from '../src/time-picker.js';
 
@@ -128,5 +128,114 @@ describe('<time-picker>', () => {
     expect(q<SVGElement>('.knob-dot').style.display).toBe('');
     pickMinute(el, 10);
     expect(q<SVGElement>('.knob-dot').style.display).toBe('none');
+  });
+});
+
+describe('<time-picker for="...">', () => {
+  function mountWithInput(pickerAttrs: Record<string, string> = {}, inputAttrs: Record<string, string> = {}) {
+    const input = document.createElement('input');
+    input.id = 'start';
+    for (const [k, v] of Object.entries(inputAttrs)) input.setAttribute(k, v);
+    document.body.append(input);
+    const el = document.createElement('time-picker');
+    for (const [k, v] of Object.entries({ for: 'start', ...pickerAttrs })) el.setAttribute(k, v);
+    document.body.append(el);
+    const root = el.shadowRoot!;
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector(sel) as T;
+    return { el: el as TimePickerElement, input, q };
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('opens from a click on the bound input', () => {
+    const { el, input } = mountWithInput();
+    input.click();
+    expect(el.isOpen).toBe(true);
+  });
+
+  it('opens from Enter, Space and Alt+ArrowDown on the bound input', () => {
+    for (const key of ['Enter', ' ']) {
+      const { el, input } = mountWithInput();
+      input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      expect(el.isOpen).toBe(true);
+      document.body.innerHTML = '';
+    }
+    const { el, input } = mountWithInput();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true }));
+    expect(el.isOpen).toBe(true);
+  });
+
+  it('reads the starting time from the input value', () => {
+    const { el, q } = mountWithInput({}, { value: '14:20' });
+    el.open();
+    expect(q('.seg[data-unit="hour"]').textContent).toBe('14');
+    expect(q('.seg[data-unit="minute"]').textContent).toBe('20');
+  });
+
+  it('OK writes "HH:mm" to the input and fires bubbling input + change on it', () => {
+    const { el, input, q } = mountWithInput();
+    const onInput = vi.fn();
+    const onChange = vi.fn();
+    input.addEventListener('input', onInput);
+    input.addEventListener('change', onChange);
+    el.open();
+    pickHour(el, 9);
+    q<HTMLElement>('.seg[data-unit="minute"]').click();
+    pickMinute(el, 15);
+    q<HTMLButtonElement>('.ok').click();
+    expect(input.value).toBe('09:15');
+    expect(onInput).toHaveBeenCalledOnce();
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(el.value).toBe('09:15');
+  });
+
+  it('Cancel leaves the input unchanged', () => {
+    const { el, input, q } = mountWithInput({}, { value: '10:00' });
+    el.open();
+    pickHour(el, 5);
+    q<HTMLButtonElement>('.cancel').click();
+    expect(input.value).toBe('10:00');
+  });
+
+  it('still works when the input is added after the picker', () => {
+    const el = document.createElement('time-picker');
+    el.setAttribute('for', 'late');
+    document.body.append(el);
+    const input = document.createElement('input');
+    input.id = 'late';
+    document.body.append(input);
+    input.click();
+    expect((el as TimePickerElement).isOpen).toBe(true);
+  });
+
+  it('does not open when the bound input is disabled', () => {
+    const { el, input } = mountWithInput({}, { disabled: '' });
+    input.click();
+    expect(el.isOpen).toBe(false);
+  });
+
+  it('submits no form value of its own when for is set', () => {
+    const form = document.createElement('form');
+    const input = document.createElement('input');
+    input.id = 'start2';
+    input.name = 'start2';
+    form.append(input);
+    const el = document.createElement('time-picker');
+    el.setAttribute('for', 'start2');
+    el.setAttribute('name', 'picker');
+    form.append(el);
+    document.body.append(form);
+    const data = new FormData(form);
+    expect(data.has('picker')).toBe(false);
+  });
+
+  it('restores normal field behaviour when for is removed', () => {
+    const { el, q } = mountWithInput();
+    el.value = '10:00';
+    el.removeAttribute('for');
+    q<HTMLButtonElement>('.field').click();
+    expect(el.isOpen).toBe(true);
   });
 });

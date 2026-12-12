@@ -69,6 +69,7 @@ export class TimePickerElement extends HTMLElement {
     'label',
     'ok-label',
     'cancel-label',
+    'for',
   ];
 
   readonly #internals: ElementInternals | null;
@@ -90,6 +91,7 @@ export class TimePickerElement extends HTMLElement {
   #dragging = false;
   #typed = '';
   #formDisabled = false;
+  #hostRoot: Node | null = null;
 
   constructor() {
     super();
@@ -127,6 +129,7 @@ export class TimePickerElement extends HTMLElement {
     this.#dialog.addEventListener('close', () => {
       this.#dragging = false;
       this.#typed = '';
+      this.#resolveForInput()?.focus();
       this.dispatchEvent(new Event('close', { bubbles: true, composed: true }));
     });
   }
@@ -134,6 +137,15 @@ export class TimePickerElement extends HTMLElement {
   connectedCallback() {
     this.#renderField();
     this.#syncForm();
+    this.#hostRoot = this.getRootNode();
+    this.#hostRoot.addEventListener('click', this.#onRootClick);
+    this.#hostRoot.addEventListener('keydown', this.#onRootKeydown);
+  }
+
+  disconnectedCallback() {
+    this.#hostRoot?.removeEventListener('click', this.#onRootClick);
+    this.#hostRoot?.removeEventListener('keydown', this.#onRootKeydown);
+    this.#hostRoot = null;
   }
 
   attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
@@ -213,6 +225,14 @@ export class TimePickerElement extends HTMLElement {
     this.#setOptionalAttr('placeholder', v);
   }
 
+  /** Id of an input to attach to instead of drawing the element's own field. */
+  get for(): string {
+    return this.getAttribute('for') ?? '';
+  }
+  set for(v: string | null | undefined) {
+    this.#setOptionalAttr('for', v);
+  }
+
   /** True while the clock dialog is showing. */
   get isOpen(): boolean {
     return this.#dialog.open;
@@ -258,7 +278,10 @@ export class TimePickerElement extends HTMLElement {
   /** Opens the clock dialog on the current value (or the current time, on the step). */
   open() {
     if (this.#isDisabled() || this.#dialog.open) return;
-    this.#draft = this.#value ? { ...this.#value } : this.#startTime();
+    const forInput = this.#resolveForInput();
+    if (forInput?.disabled) return;
+    const source = forInput ? parseTime(forInput.value) : this.#value;
+    this.#draft = source ? { ...source } : this.#startTime();
     this.#view = 'hour';
     this.#typed = '';
     this.#render();
@@ -282,6 +305,33 @@ export class TimePickerElement extends HTMLElement {
 
   #isDisabled() {
     return this.disabled || this.#formDisabled;
+  }
+
+  /** Resolves the `for` input by id, looked up fresh each time (it may render later or be swapped). */
+  #resolveForInput(): HTMLInputElement | null {
+    const forId = this.getAttribute('for');
+    if (!forId) return null;
+    const root = this.#hostRoot ?? this.getRootNode();
+    const found = (root as Document | ShadowRoot).getElementById?.(forId);
+    return found instanceof HTMLInputElement ? found : null;
+  }
+
+  readonly #onRootClick = (e: Event) => {
+    if (this.#matchesForTarget(e.target)) this.open();
+  };
+
+  readonly #onRootKeydown = (e: Event) => {
+    const ke = e as KeyboardEvent;
+    if (!this.#matchesForTarget(ke.target)) return;
+    const isOpenKey = ke.key === 'Enter' || ke.key === ' ' || (ke.altKey && ke.key === 'ArrowDown');
+    if (!isOpenKey) return;
+    ke.preventDefault();
+    this.open();
+  };
+
+  #matchesForTarget(target: EventTarget | null): boolean {
+    const forId = this.getAttribute('for');
+    return !!forId && target instanceof HTMLElement && target.id === forId;
   }
 
   #setOptionalAttr(name: string, v: string | null | undefined) {
@@ -327,6 +377,12 @@ export class TimePickerElement extends HTMLElement {
     this.close();
     this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     this.dispatchEvent(new Event('change', { bubbles: true }));
+    const forInput = this.#resolveForInput();
+    if (forInput) {
+      forInput.value = this.value;
+      forInput.dispatchEvent(new Event('input', { bubbles: true }));
+      forInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   }
 
   #onSegmentKey(e: KeyboardEvent, unit: View) {
@@ -435,6 +491,11 @@ export class TimePickerElement extends HTMLElement {
   #syncForm() {
     const internals = this.#internals;
     if (!internals) return;
+    if (this.hasAttribute('for')) {
+      internals.setFormValue?.(null);
+      internals.setValidity?.({});
+      return;
+    }
     internals.setFormValue?.(this.value || null);
     if (!internals.setValidity) return;
     if (this.required && !this.#value) {

@@ -26,6 +26,8 @@ export interface TimePickerProps {
   label?: string;
   okLabel?: string;
   cancelLabel?: string;
+  /** Id of an input to attach to instead of drawing the element's own field. */
+  htmlFor?: string;
   id?: string;
   className?: string;
   style?: CSSProperties;
@@ -50,6 +52,7 @@ export function TimePicker({
   label,
   okLabel,
   cancelLabel,
+  htmlFor,
   id,
   className,
   style,
@@ -104,6 +107,7 @@ export function TimePicker({
       label={label}
       ok-label={okLabel}
       cancel-label={cancelLabel}
+      for={htmlFor}
       disabled={disabled ? '' : undefined}
       required={required ? '' : undefined}
     />
@@ -125,6 +129,7 @@ type TimePickerAttributes = {
   label?: string;
   'ok-label'?: string;
   'cancel-label'?: string;
+  for?: string;
   disabled?: string;
   required?: string;
 };

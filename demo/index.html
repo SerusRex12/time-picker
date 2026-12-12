@@ -13,6 +13,18 @@
       p.note { color: #6b7280; font-size: 14px; }
       code { background: #f3f4f6; padding: 1px 5px; border-radius: 4px; }
       .out { margin-top: 8px; color: #6b7280; font-size: 14px; }
+      .my-input {
+        font: inherit;
+        padding: 6px 10px;
+        border: 1px solid #d0d7de;
+        border-radius: 8px;
+        background: #fff;
+        color: inherit;
+        cursor: pointer;
+      }
+      @media (prefers-color-scheme: dark) {
+        .my-input { border-color: #3a3f47; background: #20242b; }
+      }
       .custom {
         --tp-primary: #55aaaa;
         --tp-segment-active-color: #1d4f50;
@@ -53,6 +65,14 @@
       <h2>Custom color (teal, square corners, overrides dark mode too)</h2>
       <time-picker id="themed" value="07:00"></time-picker>
       <div class="out" data-for="themed"></div>
+    </section>
+
+    <section>
+      <h2>Attach to your own input (<code>for</code>)</h2>
+      <p class="note">The picker draws no field of its own; it opens on the styled input and writes its value there.</p>
+      <input id="my-input" class="my-input" readonly placeholder="--:--" />
+      <time-picker for="my-input" minute-step="15"></time-picker>
+      <div class="out" id="my-input-out"></div>
     </section>
 
     <section>

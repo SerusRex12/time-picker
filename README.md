@@ -50,6 +50,7 @@ Another tag name: `import { defineTimePicker } from '@serusrex/time-picker'; def
 | `name` | | form field name |
 | `label` | | accessible name of the field, default "Time" |
 | `ok-label`, `cancel-label` | | button texts |
+| `for` | `for` | id of an input to attach to instead of drawing its own field — see [Attach to your own input](#attach-to-your-own-input) |
 
 Methods: `open()`, `close()`. Read-only: `isOpen`, `valueAsMinutes`, `validity`, `checkValidity()`, `reportValidity()`.
 
@@ -82,6 +83,31 @@ time-picker {
 ```
 
 Parts for anything else: `field`, `dialog`, `header`, `dial`, `actions`, `ok`, `cancel` (e.g. `time-picker::part(field) { height: 40px; }`).
+
+### Attach to your own input
+
+Already have your own styled input, with its own label, validation and form binding (Material, Bootstrap, Tailwind forms, or your own design system)? Set `for` to its `id` and the picker draws no field of its own — it just opens the clock dialog on that input, and writes the result back to it.
+
+```html
+<input id="start" readonly />
+<time-picker for="start" minute-step="15"></time-picker>
+```
+
+The input opens the dialog on click, Enter, Space or Alt+ArrowDown; reads its starting time from `input.value`; and on OK writes `"HH:mm"` to it and fires bubbling `input` and `change` events on it, so framework bindings pick it up like any other input change. The `<time-picker>` itself still updates its own `value` and fires its own `input`/`change`, but submits no value of its own to a form — the input it's attached to carries that.
+
+Angular, with `formControlName` on the input itself:
+
+```html
+<input id="start" formControlName="start" readonly />
+<time-picker for="start"></time-picker>
+```
+
+React:
+
+```tsx
+<input id="start" readOnly />
+<TimePicker htmlFor="start" />
+```
 
 ## Angular
 
