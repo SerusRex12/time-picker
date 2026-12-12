@@ -1,6 +1,6 @@
 {
   "name": "@serusrex/time-picker-angular",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Angular forms support for the <time-picker> Web Component (formControlName, ngModel).",
   "license": "MIT",
   "author": "SerusRex12",

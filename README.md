@@ -152,6 +152,11 @@ npm run build     # core, then Angular (ng-packagr), then React
 
 The Angular package is published from `packages/angular/dist` (ng-packagr writes its own package.json there).
 
+## Changelog
+
+- **0.2.1** — Fixed clicks inside the open dialog (OK, Cancel, the dial, the backdrop) leaking out to the page. This broke layouts where a clickable wrapper opens the picker, since the OK/Cancel click would bubble up and reopen it immediately.
+- **0.2.0** — Added `for`, to attach the dialog to an existing input instead of drawing the element's own field.
+
 ## License
 
 MIT © SerusRex12

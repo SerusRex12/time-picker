@@ -239,3 +239,82 @@ describe('<time-picker for="...">', () => {
     expect(el.isOpen).toBe(true);
   });
 });
+
+describe('dialog clicks do not leak to the page', () => {
+  function mountInParent(attrs: Record<string, string> = {}) {
+    const parent = document.createElement('div');
+    document.body.append(parent);
+    const el = document.createElement('time-picker');
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    parent.append(el);
+    const root = el.shadowRoot!;
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector(sel) as T;
+    return { parent, el: el as TimePickerElement, q };
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('OK, Cancel, a dial number and the backdrop do not reach a parent click listener', () => {
+    const { parent, el, q } = mountInParent({ value: '08:00' });
+    const onParentClick = vi.fn();
+    parent.addEventListener('click', onParentClick);
+
+    el.open();
+    q<HTMLButtonElement>('.ok').click();
+    expect(onParentClick).not.toHaveBeenCalled();
+
+    el.open();
+    q<HTMLButtonElement>('.cancel').click();
+    expect(onParentClick).not.toHaveBeenCalled();
+
+    el.open();
+    const p = hourPoint(16, 24);
+    el.pickAt(p.x, p.y);
+    q<SVGTextElement>('.labels text.selected')?.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+    expect(onParentClick).not.toHaveBeenCalled();
+    el.close();
+
+    el.open();
+    q<HTMLDialogElement>('dialog').click();
+    expect(onParentClick).not.toHaveBeenCalled();
+  });
+
+  it('a parent that opens the picker on click does not get reopened by OK or Cancel bubbling', () => {
+    const parent = document.createElement('div');
+    const input = document.createElement('input');
+    input.id = 'start';
+    const el = document.createElement('time-picker');
+    el.setAttribute('for', 'start');
+    parent.append(input, el);
+    parent.addEventListener('click', () => el.open());
+    document.body.append(parent);
+    const root = el.shadowRoot!;
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector(sel) as T;
+
+    input.click();
+    expect(el.isOpen).toBe(true);
+    pickHour(el, 9);
+    q<HTMLElement>('.seg[data-unit="minute"]').click();
+    pickMinute(el, 30);
+    q<HTMLButtonElement>('.ok').click();
+    expect(el.isOpen).toBe(false);
+    expect(input.value).toBe('09:30');
+
+    input.click();
+    expect(el.isOpen).toBe(true);
+    pickHour(el, 5);
+    q<HTMLButtonElement>('.cancel').click();
+    expect(el.isOpen).toBe(false);
+    expect(input.value).toBe('09:30');
+  });
+
+  it('a click on the field button (no for) still bubbles to the parent', () => {
+    const { parent, q } = mountInParent();
+    const onParentClick = vi.fn();
+    parent.addEventListener('click', onParentClick);
+    q<HTMLButtonElement>('.field').click();
+    expect(onParentClick).toHaveBeenCalledOnce();
+  });
+});

@@ -126,6 +126,10 @@ export class TimePickerElement extends HTMLElement {
     this.#dial.addEventListener('pointercancel', () => (this.#dragging = false));
     this.#ok.addEventListener('click', () => this.#commit());
     this.#cancel.addEventListener('click', () => this.close());
+    // A modal dialog's clicks shouldn't reach the page (e.g. a clickable
+    // wrapper around the field re-opening itself right after OK closes it).
+    // The backdrop is part of the dialog itself, so this covers it too.
+    this.#dialog.addEventListener('click', (e) => e.stopPropagation());
     this.#dialog.addEventListener('close', () => {
       this.#dragging = false;
       this.#typed = '';
