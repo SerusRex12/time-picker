@@ -1,0 +1,132 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { hourPoint, minutePoint } from '../src/dial.js';
+import { defineTimePicker, TimePickerElement } from '../src/time-picker.js';
+
+beforeAll(() => defineTimePicker());
+
+function mount(attrs: Record<string, string> = {}) {
+  const el = document.createElement('time-picker');
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  document.body.append(el);
+  const root = el.shadowRoot!;
+  const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector(sel) as T;
+  return { el, root, q };
+}
+
+const pickHour = (el: TimePickerElement, h: number, format: 12 | 24 = 24) => {
+  const p = hourPoint(h, format);
+  el.pickAt(p.x, p.y);
+};
+const pickMinute = (el: TimePickerElement, m: number) => {
+  const p = minutePoint(m);
+  el.pickAt(p.x, p.y);
+};
+
+describe('<time-picker>', () => {
+  it('registers once and is a TimePickerElement', () => {
+    defineTimePicker();
+    expect(document.createElement('time-picker')).toBeInstanceOf(TimePickerElement);
+  });
+
+  it('shows the value or the placeholder in the field', () => {
+    const { el, q } = mount({ placeholder: 'Pick' });
+    expect(q('.field .text').textContent).toBe('Pick');
+    el.value = '7:05';
+    expect(el.value).toBe('07:05');
+    expect(q('.field .text').textContent).toBe('07:05');
+    el.setAttribute('format', '12');
+    expect(q('.field .text').textContent).toBe('7:05 AM');
+  });
+
+  it('ignores impossible values', () => {
+    const { el } = mount({ value: '25:00' });
+    expect(el.value).toBe('');
+  });
+
+  it('picks hour then minute and commits on OK with input + change', () => {
+    const { el, q } = mount({ value: '08:00' });
+    const onInput = vi.fn();
+    const onChange = vi.fn();
+    el.addEventListener('input', onInput);
+    el.addEventListener('change', onChange);
+
+    el.open();
+    expect(el.isOpen).toBe(true);
+    pickHour(el, 16);
+    expect(q('.seg[data-unit="hour"]').textContent).toBe('16');
+    q<HTMLElement>('.seg[data-unit="minute"]').click();
+    pickMinute(el, 45);
+    expect(q('.seg[data-unit="minute"]').textContent).toBe('45');
+    expect(el.value).toBe('08:00');
+
+    q<HTMLButtonElement>('.ok').click();
+    expect(el.value).toBe('16:45');
+    expect(onInput).toHaveBeenCalledOnce();
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(el.isOpen).toBe(false);
+  });
+
+  it('Cancel keeps the old value', () => {
+    const { el, q } = mount({ value: '08:00' });
+    const onChange = vi.fn();
+    el.addEventListener('change', onChange);
+    el.open();
+    pickHour(el, 20);
+    q<HTMLButtonElement>('.cancel').click();
+    expect(el.value).toBe('08:00');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('typing digits fills the segments', () => {
+    const { el, q } = mount();
+    el.open();
+    const hour = q<HTMLElement>('.seg[data-unit="hour"]');
+    const minute = q<HTMLElement>('.seg[data-unit="minute"]');
+    for (const key of ['2', '1']) hour.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    for (const key of ['3', '0']) minute.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    minute.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(el.value).toBe('21:30');
+  });
+
+  it('arrow keys move by the minute step', () => {
+    const { el, q } = mount({ value: '10:00', 'minute-step': '15' });
+    el.open();
+    const minute = q<HTMLElement>('.seg[data-unit="minute"]');
+    minute.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    expect(minute.textContent).toBe('45');
+  });
+
+  it('12-hour format: AM/PM switch', () => {
+    const { el, q } = mount({ format: '12', value: '09:00' });
+    el.open();
+    expect(q('.period').hidden).toBe(false);
+    q<HTMLElement>('[data-period="PM"]').click();
+    q<HTMLButtonElement>('.ok').click();
+    expect(el.value).toBe('21:00');
+  });
+
+  it('respects min and max', () => {
+    const { el, q } = mount({ value: '09:00', min: '08:00', max: '17:00' });
+    el.open();
+    pickHour(el, 20);
+    expect(q('.seg[data-unit="hour"]').textContent).toBe('09');
+    const disabled = [...q('.labels').querySelectorAll('text.disabled')].map((t) => t.textContent);
+    expect(disabled).toContain('20');
+    expect(disabled).not.toContain('12');
+  });
+
+  it('does not open when disabled', () => {
+    const { el } = mount({ disabled: '' });
+    el.open();
+    expect(el.isOpen).toBe(false);
+  });
+
+  it('marks off-grid minutes with a dot on the knob', () => {
+    const { el, q } = mount({ value: '10:07' });
+    el.open();
+    q<HTMLElement>('.seg[data-unit="minute"]').click();
+    expect(q<SVGElement>('.knob-dot').style.display).toBe('');
+    pickMinute(el, 10);
+    expect(q<SVGElement>('.knob-dot').style.display).toBe('none');
+  });
+});

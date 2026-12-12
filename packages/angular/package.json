@@ -1,0 +1,37 @@
+{
+  "name": "@serusrex/time-picker-angular",
+  "version": "0.1.0",
+  "description": "Angular forms support for the <time-picker> Web Component (formControlName, ngModel).",
+  "license": "MIT",
+  "author": "SerusRex12",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SerusRex12/time-picker.git",
+    "directory": "packages/angular"
+  },
+  "funding": {
+    "type": "buy-me-a-coffee",
+    "url": "https://buymeacoffee.com/serusrex12"
+  },
+  "keywords": ["time-picker", "angular", "web-component", "forms"],
+  "scripts": {
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json && cp ../../LICENSE dist/",
+    "typecheck": "tsc -p tsconfig.lib.json --noEmit"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=20.0.0 <24.0.0",
+    "@angular/forms": ">=20.0.0 <24.0.0",
+    "@serusrex/time-picker": "^0.1.0"
+  },
+  "devDependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "ng-packagr": "^22.3.0",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.8.0"
+  }
+}

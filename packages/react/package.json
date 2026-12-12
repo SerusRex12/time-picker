@@ -1,0 +1,40 @@
+{
+  "name": "@serusrex/time-picker-react",
+  "version": "0.1.0",
+  "description": "React component for the <time-picker> Web Component.",
+  "license": "MIT",
+  "author": "SerusRex12",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SerusRex12/time-picker.git",
+    "directory": "packages/react"
+  },
+  "funding": {
+    "type": "buy-me-a-coffee",
+    "url": "https://buymeacoffee.com/serusrex12"
+  },
+  "keywords": ["time-picker", "react", "web-component"],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "sideEffects": true,
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit"
+  },
+  "peerDependencies": {
+    "@serusrex/time-picker": "^0.1.0",
+    "react": ">=19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0"
+  }
+}

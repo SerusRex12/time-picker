@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>time-picker demo</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #1f2328; background: #fff; }
+      h1 { font-size: 22px; }
+      section { margin: 28px 0; padding: 16px; border: 1px solid #e3e6ea; border-radius: 8px; }
+      h2 { font-size: 15px; margin: 0 0 10px; }
+      p.note { color: #6b7280; font-size: 14px; }
+      code { background: #f3f4f6; padding: 1px 5px; border-radius: 4px; }
+      .out { margin-top: 8px; color: #6b7280; font-size: 14px; }
+      .custom {
+        --tp-primary: #55aaaa;
+        --tp-segment-active-color: #1d4f50;
+        --tp-dial-bg: #e8f1f1;
+        --tp-segment-bg: #eef4f4;
+        --tp-radius: 0;
+      }
+      @media (prefers-color-scheme: dark) {
+        body { color: #e6e8eb; background: #15171b; }
+        section { border-color: #2c2f35; }
+        code { background: #22252b; }
+      }
+    </style>
+  </head>
+  <body>
+    <h1><code>&lt;time-picker&gt;</code></h1>
+    <p class="note">No theme set below adapts to your OS light/dark setting on its own. The "custom color" section shows overriding that with your own <code>--tp-*</code> values, which win in both modes.</p>
+
+    <section>
+      <h2>24-hour (default)</h2>
+      <time-picker id="basic" value="08:30"></time-picker>
+      <div class="out" data-for="basic"></div>
+    </section>
+
+    <section>
+      <h2>12-hour</h2>
+      <time-picker id="twelve" format="12" value="19:15"></time-picker>
+      <div class="out" data-for="twelve"></div>
+    </section>
+
+    <section>
+      <h2>15-minute steps, night range 22:00–06:00</h2>
+      <time-picker id="night" minute-step="15" min="22:00" max="06:00" placeholder="Start of shift"></time-picker>
+      <div class="out" data-for="night"></div>
+    </section>
+
+    <section class="custom">
+      <h2>Custom color (teal, square corners, overrides dark mode too)</h2>
+      <time-picker id="themed" value="07:00"></time-picker>
+      <div class="out" data-for="themed"></div>
+    </section>
+
+    <section>
+      <h2>In a form (required)</h2>
+      <form id="form">
+        <time-picker name="start" required></time-picker>
+        <button type="submit">Submit</button>
+        <button type="reset">Reset</button>
+      </form>
+      <div class="out" id="form-out"></div>
+    </section>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
