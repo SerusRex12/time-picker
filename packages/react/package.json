@@ -1,6 +1,6 @@
 {
   "name": "@serusrex/time-picker-react",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "React component for the <time-picker> Web Component.",
   "license": "MIT",
   "author": "SerusRex12",

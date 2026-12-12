@@ -49,12 +49,14 @@ Another tag name: `import { defineTimePicker } from '@serusrex/time-picker'; def
 | `placeholder` | `placeholder` | shown when empty, default `--:--` |
 | `name` | | form field name |
 | `label` | | accessible name of the field, default "Time" |
-| `ok-label`, `cancel-label` | | button texts |
+| `ok-label`, `cancel-label`, `clear-label` | | button texts |
 | `for` | `for` | id of an input to attach to instead of drawing its own field — see [Attach to your own input](#attach-to-your-own-input) |
 
 Methods: `open()`, `close()`. Read-only: `isOpen`, `valueAsMinutes`, `validity`, `checkValidity()`, `reportValidity()`.
 
-Events: `input` and `change` after OK; `open` and `close` around the dialog.
+The dialog's **Clear** button empties the value. It is disabled when the field is `required` (on `<time-picker>`, or on the input named by `for`) and when there is nothing to clear. With Angular reactive forms, put the `required` attribute on the field too: the picker cannot see `Validators.required`.
+
+Events: `input` and `change` after OK or Clear; `open` and `close` around the dialog.
 
 ### Theming
 
@@ -82,7 +84,7 @@ time-picker {
 }
 ```
 
-Parts for anything else: `field`, `dialog`, `header`, `dial`, `actions`, `ok`, `cancel` (e.g. `time-picker::part(field) { height: 40px; }`).
+Parts for anything else: `field`, `dialog`, `header`, `dial`, `actions`, `ok`, `cancel`, `clear` (e.g. `time-picker::part(field) { height: 40px; }`).
 
 ### Attach to your own input
 
@@ -154,6 +156,7 @@ The Angular package is published from `packages/angular/dist` (ng-packagr writes
 
 ## Changelog
 
+- **0.3.0** — Added a Clear button to the dialog (disabled on required or empty fields) and the `clear-label` attribute. Fixed key presses inside the dialog (Escape, Enter) reaching the page, which could close a surrounding modal.
 - **0.2.1** — Fixed clicks inside the open dialog (OK, Cancel, the dial, the backdrop) leaking out to the page. This broke layouts where a clickable wrapper opens the picker, since the OK/Cancel click would bubble up and reopen it immediately.
 - **0.2.0** — Added `for`, to attach the dialog to an existing input instead of drawing the element's own field.
 
