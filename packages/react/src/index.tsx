@@ -10,7 +10,7 @@ export interface TimePickerProps {
   value?: string | null;
   /** Starting value when uncontrolled. */
   defaultValue?: string;
-  /** Called after OK with the new value ("HH:mm"). */
+  /** Called after OK with the new value ("HH:mm"), or after Clear with "". */
   onChange?: (value: string, event: Event) => void;
   onOpen?: (event: Event) => void;
   onClose?: (event: Event) => void;
@@ -26,6 +26,7 @@ export interface TimePickerProps {
   label?: string;
   okLabel?: string;
   cancelLabel?: string;
+  clearLabel?: string;
   /** Id of an input to attach to instead of drawing the element's own field. */
   htmlFor?: string;
   id?: string;
@@ -52,6 +53,7 @@ export function TimePicker({
   label,
   okLabel,
   cancelLabel,
+  clearLabel,
   htmlFor,
   id,
   className,
@@ -107,6 +109,7 @@ export function TimePicker({
       label={label}
       ok-label={okLabel}
       cancel-label={cancelLabel}
+      clear-label={clearLabel}
       for={htmlFor}
       disabled={disabled ? '' : undefined}
       required={required ? '' : undefined}
@@ -129,6 +132,7 @@ type TimePickerAttributes = {
   label?: string;
   'ok-label'?: string;
   'cancel-label'?: string;
+  'clear-label'?: string;
   for?: string;
   disabled?: string;
   required?: string;

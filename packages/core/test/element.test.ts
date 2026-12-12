@@ -318,3 +318,65 @@ describe('dialog clicks do not leak to the page', () => {
     expect(onParentClick).toHaveBeenCalledOnce();
   });
 });
+
+describe('Clear', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('empties the value with input + change and closes', () => {
+    const { el, q } = mount({ value: '08:00' });
+    const onInput = vi.fn();
+    const onChange = vi.fn();
+    el.addEventListener('input', onInput);
+    el.addEventListener('change', onChange);
+    el.open();
+    q<HTMLButtonElement>('.clear').click();
+    expect(el.value).toBe('');
+    expect(el.isOpen).toBe(false);
+    expect(onInput).toHaveBeenCalledOnce();
+    expect(onChange).toHaveBeenCalledOnce();
+  });
+
+  it('is disabled when required or already empty, and takes a custom label', () => {
+    const required = mount({ value: '08:00', required: '' });
+    required.el.open();
+    expect(required.q<HTMLButtonElement>('.clear').disabled).toBe(true);
+    required.el.close();
+
+    const empty = mount({ 'clear-label': 'Remove' });
+    empty.el.open();
+    expect(empty.q<HTMLButtonElement>('.clear').disabled).toBe(true);
+    expect(empty.q('.clear').textContent).toBe('Remove');
+  });
+
+  it('empties the attached input, unless that input is required', () => {
+    const input = document.createElement('input');
+    input.id = 'clr';
+    input.value = '09:30';
+    document.body.append(input);
+    const { el, q } = mount({ for: 'clr' });
+    const onChange = vi.fn();
+    input.addEventListener('change', onChange);
+    el.open();
+    q<HTMLButtonElement>('.clear').click();
+    expect(input.value).toBe('');
+    expect(onChange).toHaveBeenCalledOnce();
+
+    input.value = '09:30';
+    input.required = true;
+    el.open();
+    expect(q<HTMLButtonElement>('.clear').disabled).toBe(true);
+  });
+
+  it('keys pressed inside the dialog do not reach the page', () => {
+    const { el, q } = mount({ value: '08:00' });
+    const onKey = vi.fn();
+    document.addEventListener('keydown', onKey);
+    el.open();
+    q('.seg[data-unit="hour"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
+    q('.ok').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }));
+    expect(onKey).not.toHaveBeenCalled();
+    document.removeEventListener('keydown', onKey);
+  });
+});
